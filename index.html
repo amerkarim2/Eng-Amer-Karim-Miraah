@@ -261,13 +261,20 @@
     S.save();
     rr(m.x,m.y,m.w,m.h,4);S.clip();
     var rw=S.createLinearGradient(m.x,m.y,m.x+m.w,m.y+m.h);
-    rw.addColorStop(0,'#2f2a24');rw.addColorStop(0.5,'#3a332a');rw.addColorStop(1,'#242019');
+    rw.addColorStop(0,'#5b4c3a');rw.addColorStop(0.45,'#6b5a44');rw.addColorStop(1,'#3c3226');
     S.fillStyle=rw;S.fillRect(m.x,m.y,m.w,m.h);
     /* reflected lamp glow */
     var rg=S.createRadialGradient(m.x+m.w*0.24,m.y+m.h*0.20,4,m.x+m.w*0.24,m.y+m.h*0.20,m.w*0.85);
-    rg.addColorStop(0,'rgba(255,226,170,.34)');rg.addColorStop(0.6,'rgba(255,220,160,.10)');
+    rg.addColorStop(0,'rgba(255,232,180,.55)');rg.addColorStop(0.55,'rgba(255,220,160,.18)');
     rg.addColorStop(1,'rgba(255,220,160,0)');
     S.fillStyle=rg;S.fillRect(m.x,m.y,m.w,m.h);
+    /* reflected window with night light */
+    S.fillStyle='rgba(150,180,215,.30)';
+    rr(m.x+m.w*0.10,m.y+m.h*0.12,m.w*0.26,m.h*0.24,2);S.fill();
+    S.strokeStyle='rgba(255,240,205,.35)';S.lineWidth=2;
+    rr(m.x+m.w*0.10,m.y+m.h*0.12,m.w*0.26,m.h*0.24,2);S.stroke();
+    S.beginPath();S.moveTo(m.x+m.w*0.23,m.y+m.h*0.12);S.lineTo(m.x+m.w*0.23,m.y+m.h*0.36);
+    S.moveTo(m.x+m.w*0.10,m.y+m.h*0.24);S.lineTo(m.x+m.w*0.36,m.y+m.h*0.24);S.stroke();
     /* reflected shelf + objects */
     S.fillStyle='rgba(90,66,40,.85)';
     S.fillRect(m.x+m.w*0.52,m.y+m.h*0.46,m.w*0.40,H*0.010);
@@ -306,11 +313,11 @@
     S.drawImage(fogCv,m.x,m.y,m.w,m.h);
     S.restore();
     /* condensation streaks */
-    for(var st=0;st<18;st++){
-      var sx=m.x+((st*53)%Math.floor(m.w));
-      var sa=0.05+0.05*Math.abs(Math.sin(t*0.6+st));
-      S.strokeStyle='rgba(225,235,240,'+sa+')';S.lineWidth=1;
-      S.beginPath();S.moveTo(sx,m.y+m.h*0.05);S.lineTo(sx+2,m.y+m.h*0.45);S.stroke();
+    for(var st=0;st<7;st++){
+      var sx=m.x+m.w*(0.08+st*0.13);
+      var sa=0.04+0.03*Math.abs(Math.sin(t*0.5+st));
+      S.strokeStyle='rgba(228,238,244,'+sa+')';S.lineWidth=2;
+      S.beginPath();S.moveTo(sx,m.y+m.h*0.02);S.lineTo(sx+2,m.y+m.h*0.30);S.stroke();
     }
 
     /* ---- mirror frame ---- */

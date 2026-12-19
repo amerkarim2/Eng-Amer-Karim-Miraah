@@ -113,7 +113,7 @@
   var t=0,last=0, soundOn=false, lightOn=true;
   var grid=null, GW=44, GH=30;           /* fog cells */
   var wiping=false, wipes=0, log=[];
-  var motes=[];
+  var motes=[], fogCv=null, fogCtx=null, fogImg=null;
 
   function toast(m){var el=$('toast');el.textContent=m;el.classList.add('on');clearTimeout(toast._h);toast._h=setTimeout(function(){el.classList.remove('on');},1700);}
   function clock(){var d=new Date(),h=d.getHours(),m=d.getMinutes();return (h<10?'0':'')+h+':'+(m<10?'0':'')+m;}
@@ -136,10 +136,11 @@
 
   function geo(){
     var W=cv._w,H=cv._h;
-    var mw=Math.min(W*0.42,H*0.86), mh=mw*1.32;
+    var mh=H*0.76, mw=mh/1.28;
+    if(mw>W*0.36){ mw=W*0.36; mh=mw*1.28; }
     return {W:W,H:H,
-      mirror:{x:W*0.42-mw/2,y:H*0.10,w:mw,h:mh},
-      shelf:{x:W*0.78,y:H*0.44,w:W*0.16,h:H*0.016},
+      mirror:{x:W*0.40-mw/2,y:H*0.11,w:mw,h:mh},
+      shelf:{x:W*0.76,y:H*0.52,w:W*0.17,h:H*0.018},
       lamp:{x:W*0.13,y:H*0.10}
     };
   }
@@ -289,17 +290,21 @@
     S.fillStyle=sheen;S.fillRect(m.x,m.y,m.w,m.h);
     S.restore();
 
-    /* ---- fog from the grid ---- */
-    var cw=m.w/GW, ch=m.h/GH;
-    for(var gy=0;gy<GH;gy++){
-      for(var gx=0;gx<GW;gx++){
-        var a=grid[gy*GW+gx];
-        if(a<=0.02) continue;
-        var n=((gx*7+gy*13)%5)/5;
-        S.fillStyle='rgba(206,216,222,'+(a*(0.52+n*0.16))+')';
-        S.fillRect(m.x+gx*cw-0.4,m.y+gy*ch-0.4,cw+0.8,ch+0.8);
-      }
+    /* ---- fog from the grid (soft, via a low-res layer) ---- */
+    if(!fogCv){ fogCv=document.createElement('canvas'); fogCv.width=GW; fogCv.height=GH; fogCtx=fogCv.getContext('2d'); fogImg=fogCtx.createImageData(GW,GH); }
+    var dta=fogImg.data;
+    for(var fi=0;fi<grid.length;fi++){
+      var a=grid[fi];
+      var n=((fi*37)%11)/11;
+      dta[fi*4]=206+n*10; dta[fi*4+1]=216+n*10; dta[fi*4+2]=222+n*8;
+      dta[fi*4+3]=Math.round(a*(150+n*40));
     }
+    fogCtx.putImageData(fogImg,0,0);
+    S.save();
+    S.imageSmoothingEnabled=true;
+    rr(m.x,m.y,m.w,m.h,4);S.clip();
+    S.drawImage(fogCv,m.x,m.y,m.w,m.h);
+    S.restore();
     /* condensation streaks */
     for(var st=0;st<18;st++){
       var sx=m.x+((st*53)%Math.floor(m.w));

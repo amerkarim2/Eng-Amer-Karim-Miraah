@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eng Amer Karim — مرآة | مرآة على الحيطة بالليل</title>
+<meta name="description" content="مرآة على الحيطة بالليل مغطّية بالبخار: امسح بإيدك تتكشف وتشوف انعكاس الأوضة. مشروع تفاعلي من Amer Karim.">
+<style>
+  :root{--ink:#f4f1ec;--dim:#b0a99f;--sand:#d9b98a;--line:#2b2823}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:#0a0908;color:var(--ink);font-family:"Segoe UI",Tahoma,system-ui,sans-serif;line-height:1.85;-webkit-font-smoothing:antialiased}
+  header.top{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;background:rgba(10,9,8,.87);backdrop-filter:blur(9px);border-bottom:1px solid var(--line)}
+  .brand{font-weight:700;letter-spacing:.4px}
+  .brand small{display:block;font-weight:400;color:var(--dim);font-size:11px;letter-spacing:0}
+  nav{display:flex;gap:6px;flex-wrap:wrap}
+  nav button{background:transparent;border:1px solid transparent;color:var(--dim);padding:6px 11px;border-radius:999px;font:inherit;font-size:13px;cursor:pointer}
+  nav button:hover{color:var(--ink);border-color:var(--line)}
+  nav button.on{background:var(--sand);color:#231a10;font-weight:700}
+  main{max-width:1040px;margin:0 auto;padding:22px 18px 70px}
+  section{display:none;animation:fade .35s ease}
+  section.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  h1{font-size:clamp(26px,5vw,40px);margin:8px 0 4px;letter-spacing:-.5px}
+  h2{font-size:clamp(19px,3.4vw,26px);margin:26px 0 8px}
+  p.lead{color:var(--dim);margin:0 0 16px;max-width:64ch}
+  .muted{color:var(--dim);font-size:14px}
+  .stage{position:relative;border-radius:16px;overflow:hidden;border:1px solid #322d26;box-shadow:0 18px 44px rgba(0,0,0,.68)}
+  #scene{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
+  #scene.wiping{cursor:grabbing}
+  .hud{position:absolute;inset-inline-start:12px;bottom:10px;display:flex;gap:8px;flex-wrap:wrap;font-size:12px}
+  .hud span{background:rgba(10,9,8,.78);border:1px solid #3a342c;padding:4px 10px;border-radius:999px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  button.act{background:#1a1713;border:1px solid #3a342c;color:var(--ink);padding:9px 15px;border-radius:10px;font:inherit;font-size:14px;cursor:pointer}
+  button.act:hover{border-color:var(--sand);color:#fff}
+  button.act.primary{background:var(--sand);color:#231a10;border-color:var(--sand);font-weight:700}
+  .list{list-style:none;padding:0;margin:12px 0 0}
+  .list li{border-bottom:1px solid var(--line);padding:9px 2px;display:flex;gap:12px;align-items:baseline}
+  .list .t{color:var(--dim);font-size:12px;min-width:58px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px}
+  .card{border:1px solid var(--line);border-radius:12px;padding:14px;background:#141210}
+  .card h3{margin:0 0 6px;font-size:15px;color:var(--sand)}
+  .card p{margin:0;color:var(--dim);font-size:13.5px}
+  footer{border-top:1px solid var(--line);margin-top:32px;padding-top:14px;color:var(--dim);font-size:13px}
+  .toast{position:fixed;inset-inline:0;bottom:22px;margin:auto;width:max-content;max-width:86vw;background:#f2ece1;color:#1c1710;padding:8px 16px;border-radius:999px;font-size:13.5px;font-weight:600;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:60}
+  .toast.on{opacity:1;transform:none}
+  @media (max-width:560px){header.top{padding:10px 12px}nav button{padding:5px 9px;font-size:12px}main{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Eng Amer Karim<small>مرآة · حيطة بالليل</small></div>
+  <nav>
+    <button data-go="s-mirror" class="on">المرآة</button>
+    <button data-go="s-fog">البخار</button>
+    <button data-go="s-log">السجل</button>
+    <button data-go="s-about">عن الموقع</button>
+  </nav>
+</header>
+<main>
+  <section id="s-mirror" class="on">
+    <h1>مرآة</h1>
+    <p class="lead">مرآة على الحيطة في أوضة في نص الليل، والبخار مغطّيها. امسح بإيدك بالسحب على الزجاج — كل ما تمسح تتكشف حتة وتشوف انعكاس الأوضة جوّاها. النسبة اللي فوق لازم تطابق المساحة اللي اتكشفت فعلًا.</p>
+    <div class="stage">
+      <canvas id="scene" width="1040" height="520" aria-label="مرآة على الحيطة بالليل مغطّية بالبخار"></canvas>
+      <div class="hud">
+        <span id="hudPct">مكشوف: 0%</span>
+        <span id="hudWipes">مسحات: 0</span>
+        <span id="hudFog">بخار: كامل</span>
+      </div>
+    </div>
+    <div class="row">
+      <button class="act primary" id="btnWipeAll">امسح كل المرآة</button>
+      <button class="act" id="btnFog">رشّ بخار تاني</button>
+      <button class="act" id="btnSound">شغّل الصوت</button>
+    </div>
+    <p class="muted" id="hint">اسحب بإيدك على الزجاج من فوق لتحت أو بالعرض. المسحة الواحدة بتتكتب في السجل مرة واحدة.</p>
+  </section>
+  <section id="s-fog">
+    <h1>البخار</h1>
+    <p class="lead">المرآة مقسومة شبكة خلايا صغيرة. كل خلية ليها نسبة بخار، والمساحة المكشوفة بتتحسب من عدد الخلايا اللي اتكشفت، مش من حركة الماوس.</p>
+    <div class="cards">
+      <div class="card"><h3>النسبة</h3><p>عدد الخلايا الصافية ÷ عدد الخلايا كلها × ١٠٠. نفس الشبكة اللي بترسم البخار هي اللي بتدّي الرقم.</p></div>
+      <div class="card"><h3>المسحة</h3><p>سطر واحد في السجل لكل مسحة، فيه النسبة في آخر المسحة.</p></div>
+      <div class="card"><h3>رشّ البخار</h3><p>بيرجّع كل الخلايا لبخار كامل، والنسبة ترجع ٠٪ — والرقم اللي على الشاشة بيقرا من الشبكة نفسها.</p></div>
+    </div>
+  </section>
+  <section id="s-log">
+    <h1>السجل</h1>
+    <p class="lead">كل مسحة وكل رشّة بخار بتتكتب هنا بالوقت والنسبة الحقيقية.</p>
+    <p class="muted" id="logCount">سطور السجل: 0</p>
+    <ul class="list" id="logList"><li class="muted" id="logEmpty">لسه ما مسحتش.</li></ul>
+    <div class="row"><button class="act" id="btnWipeLog">امسح السجل</button></div>
+  </section>
+  <section id="s-about">
+    <h1>عن الموقع</h1>
+    <p class="lead">الموقع ده HTML و CSS و JavaScript بس، من غير مكتبات ومن غير صور. الحيطة والمرآة والإطار والبخار والانعكاس كله مرسوم على canvas.</p>
+    <p class="muted">عمل: Eng Amer Karim.</p>
+    <div class="cards">
+      <div class="card"><h3>ليه مرآة؟</h3><p>لأن المرآة في نص الليل بتبقى أهدى حاجة في الأوضة، ولما تمسحها بإيدك بتحسّ إنك بتفتح حاجة.</p></div>
+      <div class="card"><h3>إزاي بيشتغل</h3><p>كل خلية في الشبكة ليها نسبة بخار، والسحب بيقلّلها حوالين مكان إيدك.</p></div>
+      <div class="card"><h3>الأرقام</h3><p>النسبة والسجل من نفس الشبكة.</p></div>
+    </div>
+    <footer>Eng Amer Karim — مرآة. اتعمل بإيد، من غير صور ولا قوالب.</footer>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  'use strict';
+  var $=function(id){return document.getElementById(id);};
+  var cv=$('scene'), S=cv.getContext('2d');
+  var t=0,last=0, soundOn=false, lightOn=true;
+  var grid=null, GW=44, GH=30;           /* fog cells */
+  var wiping=false, wipes=0, log=[];
+  var motes=[];
+
+  function toast(m){var el=$('toast');el.textContent=m;el.classList.add('on');clearTimeout(toast._h);toast._h=setTimeout(function(){el.classList.remove('on');},1700);}
+  function clock(){var d=new Date(),h=d.getHours(),m=d.getMinutes();return (h<10?'0':'')+h+':'+(m<10?'0':'')+m;}
+  function rr(x,y,w,h,r){S.beginPath();S.moveTo(x+r,y);S.arcTo(x+w,y,x+w,y+h,r);S.arcTo(x+w,y+h,x,y+h,r);S.arcTo(x,y+h,x,y,r);S.arcTo(x,y,x+w,y,r);S.closePath();}
+
+  function resetFog(){ grid=new Float32Array(GW*GH); for(var i=0;i<grid.length;i++) grid[i]=1; }
+
+  function resize(){
+    var w=cv.clientWidth||1040;
+    var h=Math.max(340,Math.min(580,Math.round(w*0.52)));
+    var dpr=Math.min(2,window.devicePixelRatio||1);
+    cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
+    cv.style.height=h+'px';
+    S.setTransform(dpr,0,0,dpr,0,0);
+    cv._w=w; cv._h=h;
+    motes=[];
+    for(var i=0;i<14;i++)motes.push({x:Math.random(),y:Math.random(),v:0.00015+Math.random()*0.00035,a:0.03+Math.random()*0.08});
+    if(!grid) resetFog();
+  }
+
+  function geo(){
+    var W=cv._w,H=cv._h;
+    var mw=Math.min(W*0.42,H*0.86), mh=mw*1.32;
+    return {W:W,H:H,
+      mirror:{x:W*0.42-mw/2,y:H*0.10,w:mw,h:mh},
+      shelf:{x:W*0.78,y:H*0.44,w:W*0.16,h:H*0.016},
+      lamp:{x:W*0.13,y:H*0.10}
+    };
+  }
+
+  /* ---------- numbers ---------- */
+  function pct(){
+    var clear=0;
+    for(var i=0;i<grid.length;i++) if(grid[i]<0.25) clear++;
+    return Math.round(clear/grid.length*100);
+  }
+  function paintHud(){
+    var p=pct();
+    $('hudPct').textContent='مكشوف: '+p+'%';
+    $('hudWipes').textContent='مسحات: '+wipes;
+    $('hudFog').textContent='بخار: '+(p===0?'كامل':(p>85?'خلص':'جزئي'));
+  }
+  function paintLog(){
+    $('logCount').textContent='سطور السجل: '+log.length;
+    var ul=$('logList');
+    if(!log.length){ul.innerHTML='<li class="muted" id="logEmpty">لسه ما مسحتش.</li>';return;}
+    ul.innerHTML='';
+    for(var i=log.length-1;i>=0;i--){
+      var li=document.createElement('li');
+      var sp=document.createElement('span'); sp.className='t'; sp.textContent=log[i].t;
+      var tx=document.createElement('span'); tx.textContent=log[i].m;
+      li.appendChild(sp); li.appendChild(tx); ul.appendChild(li);
+    }
+  }
+  function addLog(m){ log.push({t:clock(),m:m}); paintLog(); }
+
+  /* ---------- wiping ---------- */
+  function wipeAt(px,py,rad){
+    var g=geo(), m=g.mirror;
+    var fx=(px-m.x)/m.w, fy=(py-m.y)/m.h;
+    var cx=fx*GW, cy=fy*GH, rr2=(rad/m.w)*GW;
+    for(var yy=Math.floor(cy-rr2);yy<=Math.ceil(cy+rr2);yy++){
+      for(var xx=Math.floor(cx-rr2);xx<=Math.ceil(cx+rr2);xx++){
+        if(xx<0||yy<0||xx>=GW||yy>=GH) continue;
+        var d=Math.hypot(xx-cx,yy-cy);
+        if(d>rr2) continue;
+        var k=1-(d/rr2)*0.85;
+        var idx=yy*GW+xx;
+        grid[idx]=Math.max(0,grid[idx]-k*0.55);
+      }
+    }
+  }
+  function finishStroke(){
+    if(!wiping) return;
+    wiping=false; cv.classList.remove('wiping');
+    wipes++;
+    paintHud();
+    addLog('مسحة رقم '+wipes+' — مكشوف '+pct()+'%.');
+  }
+
+  /* ---------- sound ---------- */
+  var AC=null,master=null;
+  function initSound(){
+    if(AC) return;
+    AC=new (window.AudioContext||window.webkitAudioContext)();
+    master=AC.createGain(); master.gain.value=0.0; master.connect(AC.destination);
+  }
+  function hiss(len,freq){
+    if(!AC||!soundOn) return;
+    var dur=len||0.5;
+    var buf=AC.createBuffer(1,Math.floor(AC.sampleRate*dur),AC.sampleRate);
+    var d=buf.getChannelData(0);
+    for(var i=0;i<d.length;i++)d[i]=(Math.random()*2-1);
+    var src=AC.createBufferSource(); src.buffer=buf;
+    var bp=AC.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=freq||1200; bp.Q.value=0.9;
+    var g=AC.createGain(); g.gain.setValueAtTime(0.10,AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+dur);
+    src.connect(bp); bp.connect(g); g.connect(master); src.start();
+  }
+  function toggleSound(){
+    initSound(); soundOn=!soundOn;
+    master.gain.setTargetAtTime(soundOn?0.4:0.0,AC.currentTime,0.12);
+    $('btnSound').textContent=soundOn?'اقفل الصوت':'شغّل الصوت';
+    if(soundOn) hiss(0.3,900);
+  }
+
+  /* ---------- drawing ---------- */
+  function drawScene(dt){
+    var g=geo(), W=g.W, H=g.H, m=g.mirror;
+    S.clearRect(0,0,W,H);
+
+    /* wall */
+    var wall=S.createLinearGradient(0,0,0,H);
+    wall.addColorStop(0,'#231e18');wall.addColorStop(0.55,'#2b251d');wall.addColorStop(1,'#17130f');
+    S.fillStyle=wall;S.fillRect(0,0,W,H);
+    /* wall texture */
+    S.strokeStyle='rgba(255,235,200,.03)';S.lineWidth=1;
+    for(var i=0;i<26;i++){
+      var yy=H*i/26;
+      S.beginPath();S.moveTo(0,yy);S.lineTo(W,yy+1);S.stroke();
+    }
+
+    /* wall lamp */
+    var lp=g.lamp;
+    if(lightOn){
+      var lg=S.createRadialGradient(lp.x,lp.y,8,lp.x,lp.y,W*0.55);
+      lg.addColorStop(0,'rgba(255,222,168,.22)');lg.addColorStop(0.5,'rgba(255,216,158,.08)');
+      lg.addColorStop(1,'rgba(255,216,158,0)');
+      S.fillStyle=lg;S.fillRect(0,0,W,H);
+    }
+    S.fillStyle='#2a231b';
+    S.beginPath();S.moveTo(lp.x-W*0.026,lp.y+H*0.030);S.lineTo(lp.x+W*0.026,lp.y+H*0.030);
+    S.lineTo(lp.x+W*0.014,lp.y);S.lineTo(lp.x-W*0.014,lp.y);S.closePath();S.fill();
+    if(lightOn){
+      S.fillStyle='rgba(255,228,175,.95)';
+      rr(lp.x-W*0.016,lp.y+H*0.030,W*0.032,H*0.005,2);S.fill();
+    }
+
+    /* mirror shadow on wall */
+    S.fillStyle='rgba(0,0,0,.45)';
+    rr(m.x+W*0.008,m.y+H*0.010,m.w,m.h,6);S.fill();
+
+    /* ---- reflection inside the mirror ---- */
+    S.save();
+    rr(m.x,m.y,m.w,m.h,4);S.clip();
+    var rw=S.createLinearGradient(m.x,m.y,m.x+m.w,m.y+m.h);
+    rw.addColorStop(0,'#2f2a24');rw.addColorStop(0.5,'#3a332a');rw.addColorStop(1,'#242019');
+    S.fillStyle=rw;S.fillRect(m.x,m.y,m.w,m.h);
+    /* reflected lamp glow */
+    var rg=S.createRadialGradient(m.x+m.w*0.24,m.y+m.h*0.20,4,m.x+m.w*0.24,m.y+m.h*0.20,m.w*0.85);
+    rg.addColorStop(0,'rgba(255,226,170,.34)');rg.addColorStop(0.6,'rgba(255,220,160,.10)');
+    rg.addColorStop(1,'rgba(255,220,160,0)');
+    S.fillStyle=rg;S.fillRect(m.x,m.y,m.w,m.h);
+    /* reflected shelf + objects */
+    S.fillStyle='rgba(90,66,40,.85)';
+    S.fillRect(m.x+m.w*0.52,m.y+m.h*0.46,m.w*0.40,H*0.010);
+    S.fillStyle='rgba(210,196,170,.65)';
+    rr(m.x+m.w*0.60,m.y+m.h*0.40,m.w*0.07,m.h*0.055,2);S.fill();
+    S.fillStyle='rgba(150,170,180,.55)';
+    rr(m.x+m.w*0.74,m.y+m.h*0.38,m.w*0.06,m.h*0.075,2);S.fill();
+    /* reflected door edge */
+    S.fillStyle='rgba(60,44,30,.85)';
+    S.fillRect(m.x+m.w*0.86,m.y,m.w*0.14,m.h);
+    S.strokeStyle='rgba(255,225,180,.10)';S.lineWidth=2;
+    S.beginPath();S.moveTo(m.x+m.w*0.86,m.y);S.lineTo(m.x+m.w*0.86,m.y+m.h);S.stroke();
+    /* reflected floor line */
+    S.fillStyle='rgba(20,16,12,.55)';
+    S.fillRect(m.x,m.y+m.h*0.80,m.w,m.h*0.20);
+    /* glass sheen */
+    var sheen=S.createLinearGradient(m.x,m.y,m.x+m.w,m.y+m.h);
+    sheen.addColorStop(0,'rgba(255,255,255,.10)');sheen.addColorStop(0.35,'rgba(255,255,255,.02)');
+    sheen.addColorStop(0.65,'rgba(255,255,255,0)');sheen.addColorStop(1,'rgba(255,255,255,.07)');
+    S.fillStyle=sheen;S.fillRect(m.x,m.y,m.w,m.h);
+    S.restore();
+
+    /* ---- fog from the grid ---- */
+    var cw=m.w/GW, ch=m.h/GH;
+    for(var gy=0;gy<GH;gy++){
+      for(var gx=0;gx<GW;gx++){
+        var a=grid[gy*GW+gx];
+        if(a<=0.02) continue;
+        var n=((gx*7+gy*13)%5)/5;
+        S.fillStyle='rgba(206,216,222,'+(a*(0.52+n*0.16))+')';
+        S.fillRect(m.x+gx*cw-0.4,m.y+gy*ch-0.4,cw+0.8,ch+0.8);
+      }
+    }
+    /* condensation streaks */
+    for(var st=0;st<18;st++){
+      var sx=m.x+((st*53)%Math.floor(m.w));
+      var sa=0.05+0.05*Math.abs(Math.sin(t*0.6+st));
+      S.strokeStyle='rgba(225,235,240,'+sa+')';S.lineWidth=1;
+      S.beginPath();S.moveTo(sx,m.y+m.h*0.05);S.lineTo(sx+2,m.y+m.h*0.45);S.stroke();
+    }
+
+    /* ---- mirror frame ---- */
+    var fr=Math.max(8,W*0.014);
+    S.strokeStyle='#6b4d2e';S.lineWidth=fr;
+    rr(m.x-fr/2,m.y-fr/2,m.w+fr,m.h+fr,6);S.stroke();
+    S.strokeStyle='rgba(255,225,180,.18)';S.lineWidth=2;
+    rr(m.x-fr/2,m.y-fr/2,m.w+fr,m.h+fr,6);S.stroke();
+    S.strokeStyle='rgba(20,14,8,.55)';S.lineWidth=2;
+    rr(m.x+1,m.y+1,m.w-2,m.h-2,3);S.stroke();
+
+    /* ---- shelf on the wall (real, outside the mirror) ---- */
+    var sh=g.shelf;
+    S.fillStyle='rgba(0,0,0,.45)';S.fillRect(sh.x,sh.y+sh.h,sh.w,H*0.008);
+    var swg=S.createLinearGradient(0,sh.y,0,sh.y+sh.h);
+    swg.addColorStop(0,'#8a6238');swg.addColorStop(1,'#452d18');
+    S.fillStyle=swg;S.fillRect(sh.x,sh.y,sh.w,sh.h);
+    S.fillStyle='rgba(255,232,190,.20)';S.fillRect(sh.x,sh.y,sh.w,H*0.003);
+    /* a small jar and a folded cloth on it */
+    S.fillStyle='rgba(190,205,215,.55)';
+    rr(sh.x+sh.w*0.18,sh.y-H*0.055,sh.w*0.20,H*0.055,3);S.fill();
+    S.fillStyle='rgba(255,255,255,.18)';
+    rr(sh.x+sh.w*0.20,sh.y-H*0.050,sh.w*0.05,H*0.045,2);S.fill();
+    S.fillStyle='rgba(215,190,160,.75)';
+    rr(sh.x+sh.w*0.55,sh.y-H*0.026,sh.w*0.30,H*0.026,2);S.fill();
+
+    /* dust motes */
+    motes.forEach(function(mt){
+      mt.y-=mt.v; if(mt.y<0)mt.y=1;
+      S.fillStyle='rgba(255,235,200,'+(mt.a*(lightOn?1.6:0.8))+')';
+      S.beginPath();S.arc(mt.x*W,mt.y*H,1.1,0,6.284);S.fill();
+    });
+  }
+
+  /* ---------- loop ---------- */
+  function loop(ts){
+    if(!last) last=ts;
+    var dt=Math.min(48,ts-last); last=ts;
+    t+=dt/1000;
+    try{ drawScene(dt); }catch(err){ window.__drawErr=String(err&&err.stack||err); }
+    requestAnimationFrame(loop);
+  }
+
+  /* ---------- events ---------- */
+  function canvasPoint(e){
+    var r=cv.getBoundingClientRect();
+    return {x:(e.clientX-r.left)*(cv._w/r.width), y:(e.clientY-r.top)*(cv._h/r.height)};
+  }
+  cv.addEventListener('pointerdown',function(e){
+    var p=canvasPoint(e), g=geo(), m=g.mirror;
+    if(p.x>m.x&&p.x<m.x+m.w&&p.y>m.y&&p.y<m.y+m.h){
+      wiping=true; cv.classList.add('wiping');
+      try{ cv.setPointerCapture(e.pointerId); }catch(err){}
+      wipeAt(p.x,p.y,Math.max(18,g.W*0.045));
+      hiss(0.18,1400);
+      paintHud();
+    } else {
+      toast('اسحب على الزجاج نفسه');
+    }
+  });
+  cv.addEventListener('pointermove',function(e){
+    if(!wiping) return;
+    var p=canvasPoint(e);
+    wipeAt(p.x,p.y,Math.max(18,cv._w*0.045));
+    paintHud();
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+    cv.addEventListener(ev,function(){ finishStroke(); });
+  });
+
+  $('btnWipeAll').addEventListener('click',function(){
+    for(var i=0;i<grid.length;i++) grid[i]=0;
+    wipes++; paintHud();
+    addLog('مسحت المرآة كلها — مكشوف '+pct()+'%.');
+    hiss(0.5,1100);
+  });
+  $('btnFog').addEventListener('click',function(){
+    resetFog(); paintHud();
+    addLog('رشّيت بخار تاني — مكشوف '+pct()+'%.');
+    hiss(0.4,700);
+    toast('المرآة اتبخّرت تاني');
+  });
+  $('btnSound').addEventListener('click',toggleSound);
+  $('btnWipeLog').addEventListener('click',function(){log=[];paintLog();toast('السجل اتمسح — العدّادات زي ما هي');});
+  Array.prototype.forEach.call(document.querySelectorAll('nav button'),function(b){
+    b.addEventListener('click',function(){
+      Array.prototype.forEach.call(document.querySelectorAll('nav button'),function(x){x.classList.remove('on');});
+      Array.prototype.forEach.call(document.querySelectorAll('main section'),function(x){x.classList.remove('on');});
+      b.classList.add('on'); $(b.getAttribute('data-go')).classList.add('on');
+    });
+  });
+  window.addEventListener('resize',function(){resize();});
+
+  window.__miraah={state:function(){
+    var p=pct();
+    return {pct:p, hudPct:parseInt($('hudPct').textContent.replace(/\D/g,''),10),
+      wipes:wipes, hudWipes:parseInt($('hudWipes').textContent.replace(/\D/g,''),10),
+      fog:parseFloat($('hudFog').textContent.replace('بخار: ',''))||$('hudFog').textContent.replace('بخار: ',''),
+      logRows:$('logList').querySelectorAll('li').length,
+      logEntries:log.length,
+      logCount:parseInt($('logCount').textContent.replace(/\D/g,''),10),
+      cells:grid.length};
+  }};
+
+  resize(); paintHud(); paintLog(); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
